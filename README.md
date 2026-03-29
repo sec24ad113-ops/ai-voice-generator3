@@ -1,0 +1,11 @@
+---
+title: AI Voice Generator
+emoji: 🎙️
+colorFrom: purple
+colorTo: blue
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
+# AI Voice Generator

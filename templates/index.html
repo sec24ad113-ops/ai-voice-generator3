@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VoiceForge — My Voice</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F4F6F9;
+      --border: #DDE3EC;
+      --accent: #4A90E2;
+      --accent2: #1E2A38;
+      --text: #1E2A38;
+      --muted: #AAB2BD;
+      --success: #27AE60;
+      --error: #E74C3C;
+      --navy: #1E2A38;
+      --blue: #4A90E2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      padding-top: 60px;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 40px 40px;
+      opacity: 0.5;
+      pointer-events: none;
+    }
+    .orb { position: fixed; border-radius: 50%; filter: blur(120px); opacity: 0.08; pointer-events: none; }
+    .orb-1 { width: 500px; height: 500px; background: var(--blue); top: -100px; left: -100px; }
+    .orb-2 { width: 400px; height: 400px; background: var(--navy); bottom: -100px; right: -100px; }
+    .navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: var(--navy);
+      padding: 14px 32px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 2px 12px rgba(30,42,56,0.15);
+    }
+    .navbar-brand {
+      font-family: 'Syne', sans-serif; font-weight: 800;
+      font-size: 18px; color: #fff; letter-spacing: 1px;
+    }
+    .navbar-brand span { color: var(--blue); }
+    .navbar-tag { font-size: 10px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
+    .container { position: relative; z-index: 1; width: 100%; max-width: 640px; padding: 40px 24px; }
+    header { text-align: center; margin-bottom: 40px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(74,144,226,0.10); border: 1px solid rgba(74,144,226,0.3);
+      border-radius: 100px; padding: 6px 14px; font-size: 11px;
+      letter-spacing: 2px; color: var(--blue); text-transform: uppercase; margin-bottom: 16px;
+    }
+    .badge::before {
+      content: ''; width: 6px; height: 6px;
+      background: var(--blue); border-radius: 50%; animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2rem, 6vw, 3.2rem); font-weight: 800;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; margin-bottom: 10px;
+    }
+    .subtitle { color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 28px; margin-bottom: 16px;
+      box-shadow: 0 2px 12px rgba(30,42,56,0.06);
+    }
+    .card-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+    textarea {
+      width: 100%; background: #FFFFFF; border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px; color: var(--text);
+      font-family: 'DM Mono', monospace; font-size: 13px; line-height: 1.7;
+      resize: vertical; min-height: 140px; outline: none; transition: border-color 0.2s;
+      box-shadow: inset 0 1px 3px rgba(30,42,56,0.05);
+    }
+    textarea:focus { border-color: var(--blue); }
+    .row { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+    select {
+      background: #FFFFFF; border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 13px; color: var(--text);
+      font-family: 'DM Mono', monospace; font-size: 12px; outline: none; cursor: pointer;
+    }
+    select:focus { border-color: var(--blue); }
+    .char-count { font-size: 11px; color: var(--muted); }
+    .btn-generate {
+      width: 100%; padding: 16px;
+      background: linear-gradient(135deg, var(--navy), var(--blue));
+      border: none; border-radius: 14px; color: #fff;
+      font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700;
+      letter-spacing: 1px; cursor: pointer; transition: opacity 0.2s, transform 0.15s;
+      box-shadow: 0 4px 15px rgba(74,144,226,0.3);
+    }
+    .btn-ai {
+      width: 100%; padding: 16px; margin-top: 12px;
+      background: linear-gradient(135deg, #4A90E2, #6ab0f5);
+      border: none; border-radius: 14px; color: #fff;
+      font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700;
+      letter-spacing: 1px; cursor: pointer; transition: opacity 0.2s, transform 0.15s;
+      box-shadow: 0 4px 15px rgba(74,144,226,0.25);
+    }
+    .btn-rajini {
+      width: 100%; padding: 16px; margin-top: 12px;
+      background: linear-gradient(135deg, #1E2A38, #2C3E50);
+      border: none; border-radius: 14px; color: #fff;
+      font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700;
+      letter-spacing: 1px; cursor: pointer; transition: opacity 0.2s, transform 0.15s;
+      box-shadow: 0 4px 15px rgba(30,42,56,0.2);
+    }
+    .btn-generate:hover, .btn-ai:hover, .btn-rajini:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-generate:active, .btn-ai:active, .btn-rajini:active { transform: translateY(0); }
+    .btn-generate:disabled, .btn-ai:disabled, .btn-rajini:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .btn-generate .spinner, .btn-ai .spinner, .btn-rajini .spinner {
+      display: none; width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff;
+      border-radius: 50%; animation: spin 0.7s linear infinite; margin: 0 auto;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .btn-generate.loading .btn-text, .btn-ai.loading .btn-text, .btn-rajini.loading .btn-text { display: none; }
+    .btn-generate.loading .spinner, .btn-ai.loading .spinner, .btn-rajini.loading .spinner { display: block; }
+    .status {
+      padding: 13px 16px; border-radius: 12px; font-size: 12px;
+      display: none; margin-top: 14px; animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; } }
+    .status.success { background: rgba(39,174,96,0.08); border: 1px solid rgba(39,174,96,0.25); color: var(--success); }
+    .status.error { background: rgba(231,76,60,0.08); border: 1px solid rgba(231,76,60,0.25); color: var(--error); }
+    .player-card {
+      display: none; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 24px 28px; margin-top: 16px; animation: fadeIn 0.4s ease;
+      box-shadow: 0 2px 12px rgba(30,42,56,0.06);
+    }
+    .player-card.visible { display: block; }
+    .player-card.ai-card { border-color: rgba(74,144,226,0.3); }
+    .player-card.ai-card .player-label { color: var(--blue); }
+    .player-card.rajini-card { border-color: rgba(30,42,56,0.3); }
+    .player-card.rajini-card .player-label { color: var(--navy); }
+    .player-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    audio { width: 100%; border-radius: 10px; }
+    .download-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      margin-top: 12px; padding: 9px 16px; background: transparent;
+      border: 1px solid var(--border); border-radius: 10px; color: var(--muted);
+      font-family: 'DM Mono', monospace; font-size: 12px; text-decoration: none; transition: all 0.2s;
+    }
+    .download-btn:hover { border-color: var(--blue); color: var(--blue); }
+    .divider { text-align: center; color: var(--muted); font-size: 11px; letter-spacing: 2px; margin: 12px 0; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <div class="navbar-brand">Voice<span>Forge</span></div>
+    <div class="navbar-tag">AI · Voice · Studio</div>
+  </div>
+
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <div class="container">
+    <header>
+      <div class="badge">Your Voice · Always On</div>
+      <h1>VoiceForge</h1>
+      <p class="subtitle">Type anything — speak in your voice, AI voice, or Rajinikanth's voice.</p>
+    </header>
+
+    <div class="card">
+      <div class="card-label">What should your voice say?</div>
+      <textarea id="text" placeholder="Type your text here..." oninput="updateCount()"></textarea>
+      <div class="row">
+        <select id="lang">
+          <option value="en">🇬🇧 English</option>
+          <option value="hi">🇮🇳 Hindi</option>
+          <option value="es">🇪🇸 Spanish</option>
+          <option value="fr">🇫🇷 French</option>
+          <option value="de">🇩🇪 German</option>
+          <option value="it">🇮🇹 Italian</option>
+          <option value="pt">🇧🇷 Portuguese</option>
+          <option value="ja">🇯🇵 Japanese</option>
+          <option value="zh-cn">🇨🇳 Chinese</option>
+          <option value="ko">🇰🇷 Korean</option>
+          <option value="ar">🇸🇦 Arabic</option>
+          <option value="ru">🇷🇺 Russian</option>
+        </select>
+        <span class="char-count" id="charCount">0 chars</span>
+      </div>
+    </div>
+
+    <button class="btn-generate" id="genBtn" onclick="generate()">
+      <span class="btn-text">⚡ Speak in My Voice</span>
+      <div class="spinner"></div>
+    </button>
+    <div class="status" id="status"></div>
+    <div class="player-card" id="playerCard">
+      <div class="player-label">My Voice — Generated Audio</div>
+      <audio id="audioPlayer" controls></audio>
+      <br/>
+      <a class="download-btn" id="downloadBtn" download>⬇ Download WAV</a>
+    </div>
+
+    <div class="divider">— or —</div>
+
+    <button class="btn-ai" id="aiBtn" onclick="generateAI()">
+      <span class="btn-text">🤖 Speak in AI Voice</span>
+      <div class="spinner"></div>
+    </button>
+    <div class="status" id="ai-status"></div>
+    <div class="player-card ai-card" id="aiPlayerCard">
+      <div class="player-label">AI Voice — Generated Audio</div>
+      <audio id="aiAudioPlayer" controls></audio>
+      <br/>
+      <a class="download-btn" id="aiDownloadBtn" download>⬇ Download WAV</a>
+    </div>
+
+    <div class="divider">— or —</div>
+
+    <button class="btn-rajini" id="rajiniBtn" onclick="generateRajini()">
+      <span class="btn-text">🎬 Speak in Rajinikanth's Voice</span>
+      <div class="spinner"></div>
+    </button>
+    <div class="status" id="rajini-status"></div>
+    <div class="player-card rajini-card" id="rajiniPlayerCard">
+      <div class="player-label">Rajinikanth Voice — Generated Audio</div>
+      <audio id="rajiniAudioPlayer" controls></audio>
+      <br/>
+      <a class="download-btn" id="rajiniDownloadBtn" download>⬇ Download WAV</a>
+    </div>
+
+    <div class="player-card visible" style="margin-top: 16px;">
+      <div class="player-label">My Recorded Voice (Sample)</div>
+      <audio controls>
+        <source src="{{ url_for('static', filename='hanirecording.m4a') }}" type="audio/mp4">
+      </audio>
+    </div>
+  </div>
+
+  <script>
+    function updateCount() {
+      document.getElementById('charCount').textContent =
+        document.getElementById('text').value.length + ' chars';
+    }
+    function showStatus(id, type, msg) {
+      const el = document.getElementById(id);
+      el.className = `status ${type}`;
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+    async function generate() {
+      const text = document.getElementById('text').value.trim();
+      const lang = document.getElementById('lang').value;
+      if (!text) return showStatus('status', 'error', '✗ Please type something first.');
+      const btn = document.getElementById('genBtn');
+      btn.disabled = true; btn.classList.add('loading');
+      showStatus('status', 'success', '⏳ Generating in your voice... please wait...');
+      const form = new FormData();
+      form.append('text', text); form.append('language', lang);
+      try {
+        const res = await fetch('/generate', { method: 'POST', body: form });
+        const data = await res.json();
+        if (data.success) {
+          showStatus('status', 'success', '✓ Done! Playing your voice...');
+          const player = document.getElementById('audioPlayer');
+          const card = document.getElementById('playerCard');
+          player.src = data.audio_url;
+          document.getElementById('downloadBtn').href = data.audio_url;
+          card.classList.add('visible');
+          card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          player.play();
+        } else { showStatus('status', 'error', `✗ ${data.error}`); }
+      } catch (e) { showStatus('status', 'error', '✗ Server error. Is Flask running?'); }
+      finally { btn.disabled = false; btn.classList.remove('loading'); }
+    }
+    async function generateAI() {
+      const text = document.getElementById('text').value.trim();
+      if (!text) return showStatus('ai-status', 'error', '✗ Please type something first.');
+      const btn = document.getElementById('aiBtn');
+      btn.disabled = true; btn.classList.add('loading');
+      showStatus('ai-status', 'success', '⏳ Generating AI voice... please wait...');
+      const form = new FormData();
+      form.append('text', text);
+      try {
+        const res = await fetch('/generate-ai', { method: 'POST', body: form });
+        const data = await res.json();
+        if (data.success) {
+          showStatus('ai-status', 'success', '✓ Done! Playing AI voice...');
+          const player = document.getElementById('aiAudioPlayer');
+          const card = document.getElementById('aiPlayerCard');
+          player.src = data.audio_url;
+          document.getElementById('aiDownloadBtn').href = data.audio_url;
+          card.classList.add('visible');
+          card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          player.play();
+        } else { showStatus('ai-status', 'error', `✗ ${data.error}`); }
+      } catch (e) { showStatus('ai-status', 'error', '✗ Server error. Is Flask running?'); }
+      finally { btn.disabled = false; btn.classList.remove('loading'); }
+    }
+    async function generateRajini() {
+      const text = document.getElementById('text').value.trim();
+      const lang = document.getElementById('lang').value;
+      if (!text) return showStatus('rajini-status', 'error', '✗ Please type something first.');
+      const btn = document.getElementById('rajiniBtn');
+      btn.disabled = true; btn.classList.add('loading');
+      showStatus('rajini-status', 'success', '⏳ Generating Rajini voice... please wait...');
+      const form = new FormData();
+      form.append('text', text); form.append('language', lang);
+      try {
+        const res = await fetch('/generate-rajini', { method: 'POST', body: form });
+        const data = await res.json();
+        if (data.success) {
+          showStatus('rajini-status', 'success', '✓ Done! Playing Rajini voice...');
+          const player = document.getElementById('rajiniAudioPlayer');
+          const card = document.getElementById('rajiniPlayerCard');
+          player.src = data.audio_url;
+          document.getElementById('rajiniDownloadBtn').href = data.audio_url;
+          card.classList.add('visible');
+          card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          player.play();
+        } else { showStatus('rajini-status', 'error', `✗ ${data.error}`); }
+      } catch (e) { showStatus('rajini-status', 'error', '✗ Server error. Is Flask running?'); }
+      finally { btn.disabled = false; btn.classList.remove('loading'); }
+    }
+  </script>
+</body>
+</html>
